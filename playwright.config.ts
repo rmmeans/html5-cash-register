@@ -7,7 +7,7 @@ export default defineConfig({
   use: { baseURL: 'http://localhost:4173' },
   projects: [
     // WebKit = Safari's engine, emulating an iPhone (the real target device).
-    { name: 'iphone-webkit', use: { ...devices['iPhone 13'] } },
+    { name: 'iphone-16-pro', use: { ...devices['iPhone 16 Pro'] } },
     { name: 'desktop-chromium', use: { ...devices['Desktop Chrome'] } },
   ],
   webServer: {

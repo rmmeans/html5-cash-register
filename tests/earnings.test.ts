@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { drawer, earnings, splitEvenly } from '../src/calc.ts';
-import { adjust, expense, line, payout, sell, state } from './helpers.ts';
+import { adjust, expense, kid, line, payout, sell, state } from './helpers.ts';
 
-const kids = [{ id: 'a', name: 'Ann' }, { id: 'b', name: 'Ben' }, { id: 'c', name: 'Cy' }];
+const kids = [kid('a', 'Ann'), kid('b', 'Ben'), kid('c', 'Cy')];
 const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
 
 test('splitEvenly never loses or invents a cent', () => {

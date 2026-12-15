@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { changeDue, countTotal, drawer, itemReport, linesTotal, salesByMethod, tenderSuggestions } from '../src/calc.ts';
-import { adjust, line, payout, sell, state } from './helpers.ts';
+import { adjust, kid, line, payout, sell, state } from './helpers.ts';
 
 test('order total multiplies price by quantity', () => {
   assert.equal(linesTotal([line('Bread', 800, 2), line('Fudge', 350, 3)]), 1600 + 1050);
@@ -14,14 +14,19 @@ test('change due', () => {
   assert.equal(changeDue(1150, 1000), -150); // short
 });
 
-test('tender suggestions start with exact and only offer amounts that cover the total', () => {
-  assert.deepEqual(tenderSuggestions(1150), [1150, 1200, 2000, 5000, 10000]);
-  assert.deepEqual(tenderSuggestions(500), [500, 1000, 2000, 5000, 10000]);
+test('tender suggestions: exact first, then the bills people actually hand over', () => {
+  assert.deepEqual(tenderSuggestions(2600), [2600, 3000, 4000, 5000, 10000]);
+  assert.deepEqual(tenderSuggestions(1950), [1950, 2000, 5000, 10000]);
+  assert.deepEqual(tenderSuggestions(1150), [1150, 1200, 1500, 2000, 5000, 10000]);
   assert.deepEqual(tenderSuggestions(350), [350, 400, 500, 1000, 2000, 5000]);
-  for (let t = 1; t < 12000; t += 37) {
+  assert.deepEqual(tenderSuggestions(500), [500, 1000, 2000, 5000, 10000]);
+  assert.deepEqual(tenderSuggestions(12000), [12000]);
+  for (let t = 1; t < 15000; t += 37) {
     const s = tenderSuggestions(t);
     assert.equal(s[0], t);
-    assert.ok(s.every((v) => v >= t));
+    assert.ok(s.length <= 6);
+    assert.ok(s.slice(1).every((v) => v > t), 'only amounts above the total');
+    assert.equal(new Set(s).size, s.length, 'no duplicates');
   }
 });
 
@@ -37,6 +42,7 @@ test('cash sales add to the drawer, Venmo sales do not', () => {
   sell(s, 'cash', [line('Fudge', 350, 2)]);
   const d = drawer(s);
   assert.equal(d.cashSales, 800 + 700);
+  assert.equal(d.cashSaleCount, 2);
   assert.equal(d.expected, 5000 + 1500);
   const m = salesByMethod(s);
   assert.deepEqual(m.cash, { total: 1500, count: 2 });
@@ -50,7 +56,7 @@ test('tendered amount and change cancel out: only the sale total stays in the ba
 });
 
 test('payouts to kids and other withdrawals come out of the drawer', () => {
-  const s = state({ startingCash: 5000, kids: [{ id: 'a', name: 'A' }] });
+  const s = state({ startingCash: 5000, kids: [kid('a', 'A')] });
   sell(s, 'cash', [line('Bread', 800, 5)]);
   payout(s, 'a', 1500);
   adjust(s, -1000); // took $10 out for lunch

@@ -26,13 +26,15 @@ export function changeDue(total: Cents, tendered: Cents): Cents {
   return tendered - total;
 }
 
-/** Suggested "amount handed to you" buttons: exact, next dollar, then common bills above the total. */
+/**
+ * Suggested "amount handed to you" buttons: exact, then what people typically hand over —
+ * the next whole dollar, next $5, $10 and $20, then $50 and $100 — only amounts above the total.
+ */
 export function tenderSuggestions(total: Cents): Cents[] {
+  const up = (step: Cents) => Math.ceil(total / step) * step;
   const out = new Set<Cents>([total]);
-  const nextDollar = Math.ceil(total / 100) * 100;
-  if (nextDollar > total) out.add(nextDollar);
-  for (const b of [500, 1000, 2000, 5000, 10000]) if (b > total) out.add(b);
-  return [...out].sort((a, b) => a - b).slice(0, 6);
+  for (const v of [up(100), up(500), up(1000), up(2000), 5000, 10000]) if (v > total) out.add(v);
+  return [...out].sort((x, y) => x - y).slice(0, 6);
 }
 
 export function salesByMethod(s: State): Record<Method, { total: Cents; count: number }> {
@@ -47,23 +49,40 @@ export function salesByMethod(s: State): Record<Method, { total: Cents; count: n
 export interface DrawerSummary {
   startingCash: Cents;
   cashSales: Cents;
+  cashSaleCount: number;
   adjustments: Cents;
   payouts: Cents;
   /** What should physically be in the bag right now. */
   expected: Cents;
 }
 
+/** The one shared cash bag, combining records from every phone. */
 export function drawer(s: State): DrawerSummary {
-  const cashSales = salesByMethod(s).cash.total;
+  const cash = s.sales.filter((x) => x.method === 'cash');
+  const cashSales = sum(cash.map((x) => x.total));
   const adjustments = sum(s.adjustments.map((a) => a.amount));
   const payouts = sum(s.payouts.map((p) => p.amount));
+  const startingCash = s.startingCash.value;
   return {
-    startingCash: s.startingCash,
+    startingCash,
     cashSales,
+    cashSaleCount: cash.length,
     adjustments,
     payouts,
-    expected: s.startingCash + cashSales + adjustments - payouts,
+    expected: startingCash + cashSales + adjustments - payouts,
   };
+}
+
+/** Sales rung up on each phone (device id -> totals). */
+export function salesByDevice(s: State): { device: string; total: Cents; count: number }[] {
+  const m = new Map<string, { device: string; total: Cents; count: number }>();
+  for (const sale of s.sales) {
+    const r = m.get(sale.device) ?? { device: sale.device, total: 0, count: 0 };
+    r.total += sale.total;
+    r.count += 1;
+    m.set(sale.device, r);
+  }
+  return [...m.values()].sort((x, y) => y.total - x.total);
 }
 
 export function countTotal(c: CashCount): Cents {
