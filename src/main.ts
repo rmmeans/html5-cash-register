@@ -768,7 +768,20 @@ addEventListener('scroll', () => $('header.top').classList.toggle('scrolled', sc
 // Ask the browser not to evict our storage, and enable offline use.
 navigator.storage?.persist?.().catch(() => {});
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
+  const hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
+    // Check for a new version whenever the app comes back to the front.
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+  }).catch(() => {});
+  // A new version took over: reload into it, but never in the middle of a sale or an open sheet.
+  let reloading = false;
+  const reloadWhenIdle = () => {
+    if (reloading) return;
+    if (cart.length || sheetEl) { setTimeout(reloadWhenIdle, 2000); return; }
+    reloading = true;
+    location.reload();
+  };
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController) reloadWhenIdle(); });
 }
 
 render();
