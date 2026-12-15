@@ -1,19 +1,28 @@
-name: Test
+name: Test and publish
 
-# Runs every test on each push. Publishing is done with `npm run deploy`,
-# which pushes the built site to the gh-pages branch that GitHub Pages serves.
+# On every push to main: run all tests, then publish the site.
+# Works with either Pages setting (Settings → Pages → Source):
+#   "GitHub Actions"        → deploys the tested build directly
+#   "Deploy from a branch"  → asks Pages to rebuild from the gh-pages branch (updated by `npm run deploy`)
 on:
   push:
     branches: [main]
-  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
 
 jobs:
   test:
     runs-on: ubuntu-latest
+    outputs:
+      build_type: ${{ steps.pages.outputs.build_type }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -23,3 +32,31 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps webkit chromium
       - run: npm run check
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - id: pages
+        name: Read Pages source setting
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "build_type=$(gh api repos/${{ github.repository }}/pages --jq .build_type || echo none)" >> "$GITHUB_OUTPUT"
+
+  publish-from-actions:
+    needs: test
+    if: needs.test.outputs.build_type == 'workflow'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+  rebuild-from-branch:
+    needs: test
+    if: needs.test.outputs.build_type == 'legacy'
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST repos/${{ github.repository }}/pages/builds
