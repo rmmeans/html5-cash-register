@@ -222,6 +222,34 @@ button.cell:active, .cell.tap:active { background: var(--fill); }
 .success .check svg.i { stroke-width: 3; }
 .success h2 { margin: 0 0 4px; font-size: 24px; }
 
+/* ---------- phone: order list sits under the products ---------- */
+.order-panel.empty-order { display: none; }
+
+/* ---------- iPad and wider ---------- */
+@media (min-width: 700px) {
+  :root { --panel: 360px; }
+  main { max-width: 760px; padding-left: 20px; padding-right: 20px; }
+  body.selling main { max-width: none; padding-bottom: calc(var(--tabh) + env(safe-area-inset-bottom) + 24px); }
+  .sell { display: grid; grid-template-columns: 1fr var(--panel); gap: 20px; align-items: start; }
+  .products { grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 12px; }
+  .product { min-height: 108px; }
+  .order-panel, .order-panel.empty-order { display: block; position: sticky; top: calc(env(safe-area-inset-top) + 60px);
+    max-height: calc(100dvh - env(safe-area-inset-top) - 60px - var(--tabh) - env(safe-area-inset-bottom) - 168px); overflow-y: auto; }
+  .order-panel .section-title { margin-top: 6px; }
+  /* Checkout sits under the order panel, in the right-hand column only. */
+  .checkout { left: auto; width: calc(var(--panel) + 40px); padding: 14px 20px; border-left: .5px solid var(--sep); }
+  /* Tab bar: icon beside label, centered, like iPadOS. */
+  nav.tabs { justify-content: center; }
+  nav.tabs button { flex: 0 1 150px; flex-direction: row; gap: 7px; font-size: 13px; font-weight: 600; }
+  nav.tabs button svg.i { font-size: 21px; }
+  /* Sheets become centered cards. */
+  .sheet { top: 50%; bottom: auto; left: 50%; right: auto; width: 540px; max-width: calc(100vw - 40px); max-height: 88dvh; margin: 0;
+    border-radius: 16px; padding: 12px 20px 22px; opacity: 0; transform: translate(-50%, -46%) scale(.98);
+    transition: transform .28s cubic-bezier(.32,.72,0,1), opacity .2s; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+  .sheet.show { opacity: 1; transform: translate(-50%, -50%); }
+  .sheet .grabber { display: none; }
+}
+
 #toast { position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 10px); z-index: 60; transform: translate(-50%, -140%); transition: transform .35s cubic-bezier(.32,.72,0,1); background: var(--bg2); color: var(--label); border-radius: 999px; padding: 12px 20px; font-weight: 600; font-size: 15px; box-shadow: 0 8px 30px rgba(0,0,0,.18); max-width: 92vw; text-align: center; display: flex; gap: 8px; align-items: center; white-space: nowrap; }
 #toast.show { transform: translate(-50%, 0); }
 #toast svg.i { color: var(--tint); font-size: 20px; }
