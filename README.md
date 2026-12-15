@@ -28,6 +28,7 @@ npm run serve      # build and serve dist/ at http://localhost:8080
 node scripts/screenshots.ts out/   # screenshot every screen on iPhone 16 Pro and iPad 9th gen
 node scripts/make-background.ts flyer.png   # rebuild public/flyer-bg.png from the flyer, address removed
 node scripts/make-icons.ts                 # rebuild the home screen icons from flyer-bg.png + bow.png
+node scripts/make-bow.ts flyer.png         # cut the bow garland from the flyer with a transparent background
 ```
 
 | Path | What it is |
