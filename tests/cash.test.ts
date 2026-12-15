@@ -14,17 +14,22 @@ test('change due', () => {
   assert.equal(changeDue(1150, 1000), -150); // short
 });
 
-test('tender suggestions: exact first, then the bills people actually hand over', () => {
-  assert.deepEqual(tenderSuggestions(2600), [2600, 3000, 4000, 5000, 10000]);
-  assert.deepEqual(tenderSuggestions(1950), [1950, 2000, 5000, 10000]);
-  assert.deepEqual(tenderSuggestions(1150), [1150, 1200, 1500, 2000, 5000, 10000]);
-  assert.deepEqual(tenderSuggestions(350), [350, 400, 500, 1000, 2000, 5000]);
-  assert.deepEqual(tenderSuggestions(500), [500, 1000, 2000, 5000, 10000]);
-  assert.deepEqual(tenderSuggestions(12000), [12000]);
+test('tender suggestions: exact first, then amounts in $1, $5, $10 and $20 bills (never $50/$100)', () => {
+  assert.deepEqual(tenderSuggestions(100), [100, 500, 1000, 2000]);       // $1 item: $1, $5, $10, $20
+  assert.deepEqual(tenderSuggestions(300), [300, 500, 1000, 2000]);       // $3
+  assert.deepEqual(tenderSuggestions(500), [500, 1000, 2000]);            // $5
+  assert.deepEqual(tenderSuggestions(600), [600, 1000, 2000]);            // $6
+  assert.deepEqual(tenderSuggestions(350), [350, 400, 500, 1000, 2000]);  // $3.50
+  assert.deepEqual(tenderSuggestions(1150), [1150, 1200, 1500, 2000]);
+  assert.deepEqual(tenderSuggestions(1950), [1950, 2000]);
+  assert.deepEqual(tenderSuggestions(2000), [2000]);
+  assert.deepEqual(tenderSuggestions(2600), [2600, 3000, 4000]);
+  assert.deepEqual(tenderSuggestions(2650), [2650, 2700, 3000, 4000]);
   for (let t = 1; t < 15000; t += 37) {
     const s = tenderSuggestions(t);
     assert.equal(s[0], t);
-    assert.ok(s.length <= 6);
+    assert.ok(s.length <= 5);
+    assert.ok(!s.slice(1).some((v) => v - t >= 2000), 'never more than a $20 bill over the total');
     assert.ok(s.slice(1).every((v) => v > t), 'only amounts above the total');
     assert.equal(new Set(s).size, s.length, 'no duplicates');
   }

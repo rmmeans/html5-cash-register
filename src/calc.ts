@@ -27,14 +27,14 @@ export function changeDue(total: Cents, tendered: Cents): Cents {
 }
 
 /**
- * Suggested "amount handed to you" buttons: exact, then what people typically hand over —
- * the next whole dollar, next $5, $10 and $20, then $50 and $100 — only amounts above the total.
+ * Suggested "amount handed to you" buttons for a small-dollar market: exact, then the next
+ * amount payable in $1, $5, $10 and $20 bills — never $50 or $100. Anything else: type it in.
  */
 export function tenderSuggestions(total: Cents): Cents[] {
   const up = (step: Cents) => Math.ceil(total / step) * step;
   const out = new Set<Cents>([total]);
-  for (const v of [up(100), up(500), up(1000), up(2000), 5000, 10000]) if (v > total) out.add(v);
-  return [...out].sort((x, y) => x - y).slice(0, 6);
+  for (const v of [up(100), up(500), up(1000), up(2000)]) if (v > total) out.add(v);
+  return [...out].sort((x, y) => x - y);
 }
 
 export function salesByMethod(s: State): Record<Method, { total: Cents; count: number }> {
