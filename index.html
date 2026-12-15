@@ -264,6 +264,34 @@ button.cell:active, .cell.tap:active { background: var(--fill); }
 #toast { position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 10px); z-index: 60; transform: translate(-50%, -140%); opacity: 0; visibility: hidden; transition: transform .35s cubic-bezier(.32,.72,0,1), opacity .2s, visibility 0s .35s; background: var(--bg2); color: var(--label); border-radius: 999px; padding: 12px 20px; font-weight: 600; font-size: 15px; box-shadow: 0 8px 30px rgba(0,0,0,.18); max-width: 92vw; text-align: center; display: flex; gap: 8px; align-items: center; white-space: nowrap; }
 #toast.show { transform: translate(-50%, 0); opacity: 1; visibility: visible; transition: transform .35s cubic-bezier(.32,.72,0,1), opacity .2s; }
 #toast svg.i { color: var(--tint); font-size: 20px; }
+
+/* ---------- in-app number pad (iPadOS has no number-only keyboard) ---------- */
+.keypad { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; background: #d5d3cc; border-top: .5px solid var(--sep);
+  padding: 6px 10px calc(10px + env(safe-area-inset-bottom)); transform: translateY(105%); transition: transform .25s cubic-bezier(.32,.72,0,1);
+  -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+.keypad.show { transform: none; }
+.keypad-inner { max-width: 460px; margin: 0 auto; }
+.keypad-bar { display: flex; align-items: center; justify-content: space-between; min-height: 40px; padding: 0 4px; }
+.keypad-label { font: 600 12.5px var(--caps); color: var(--tan); text-transform: uppercase; letter-spacing: .12em; }
+.keypad-done { color: var(--tint); font-size: 17px; font-weight: 600; padding: 8px 4px; }
+.keypad-keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+.key { height: 54px; border-radius: 9px; background: #fff; box-shadow: 0 1px 0 rgba(0,0,0,.25); color: var(--label);
+  font: 500 27px var(--round); display: grid; place-items: center; }
+.key:active { background: #bdbbb3; }
+.key.fn { background: transparent; box-shadow: none; }
+.key.fn:active { background: #bdbbb3; }
+.key:disabled { visibility: hidden; }
+/* The field being typed into: tinted row; a prefilled value shows as "selected" until the first key replaces it. */
+.pad-target { background: var(--tint-soft) !important; }
+.pad-target input { color: var(--tint); font-weight: 600; caret-color: transparent; }
+input.pad-fresh { background: rgba(77,107,58,.22) !important; border-radius: 6px; }
+body.pad-open main { padding-bottom: calc(var(--padh, 300px) + 24px); }
+body.pad-open .sheet { bottom: var(--padh, 300px); border-radius: 14px; max-height: calc(100dvh - var(--padh, 300px) - env(safe-area-inset-top) - 12px); }
+@media (min-width: 700px) {
+  .keypad-keys { gap: 8px; }
+  .key { height: 52px; }
+  body.pad-open .sheet { bottom: auto; top: calc((100dvh - var(--padh, 300px)) / 2); max-height: calc(100dvh - var(--padh, 300px) - 24px); }
+}
 </style>
 </head>
 <body>
