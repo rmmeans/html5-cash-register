@@ -8,16 +8,15 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Market Register">
 <meta name="format-detection" content="telephone=no">
-<meta name="theme-color" content="#f7f5ef" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#161b15" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f5ef">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <title>Mini Maker's Christmas Market</title>
 <style>
-/* ---------- iOS-native design tokens (light + dark) ---------- */
+/* ---------- design tokens (light only, from the market flyer) ---------- */
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --bg: #eeebe3; --bg2: #ffffff; --bg3: #eeebe3; --fill: rgba(110,100,80,.1); --fill2: rgba(110,100,80,.18);
   --label: #1f2a1c; --label2: rgba(55,52,40,.62); --label3: rgba(55,52,40,.3); --sep: rgba(80,70,50,.16);
   --tint: #4d6b3a; --tint-ink: #fff; --tint-soft: rgba(77,107,58,.12);
@@ -29,14 +28,6 @@
   --round: ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif;
   --caps: "Avenir Next", "Avenir", "Montserrat", -apple-system, system-ui, sans-serif;
   --script: "Snell Roundhand", "Apple Chancery", "Brush Script MT", cursive;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0f130e; --bg2: #1b2119; --bg3: #262d23; --fill: rgba(190,200,170,.12); --fill2: rgba(190,200,170,.2);
-    --label: #f3f1ea; --label2: rgba(235,232,220,.6); --label3: rgba(235,232,220,.3); --sep: rgba(200,200,180,.16);
-    --tint: #8fb874; --tint-ink: #10160e; --tint-soft: rgba(143,184,116,.16); --tan: #d2b083; --berry: #e2685c;
-    --red: #ef6a57; --orange: #e0a050; --bar: #161b15; --shadow: none;
-  }
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html { -webkit-text-size-adjust: 100%; }
@@ -62,10 +53,8 @@ header.top.scrolled { border-bottom-color: var(--sep); }
 .brand .caps { font: 600 13px var(--caps); letter-spacing: .2em; color: var(--tan); text-transform: uppercase; }
 .brand .script { font: 400 34px/1 var(--script); color: var(--tint); letter-spacing: 0; transform: translateY(4px); }
 .top-row .bow { height: 34px; width: auto; margin-left: auto; flex: none; mix-blend-mode: multiply; }
-@media (prefers-color-scheme: dark) { .top-row .bow { mix-blend-mode: normal; background: #fff; border-radius: 10px; padding: 2px 6px; height: 30px; } }
 @media (max-width: 520px) { .top-row .bow { display: none; } .brand .caps.first { display: none; } }
 .empty .bow { width: 200px; height: auto; display: block; margin: 0 auto 14px; mix-blend-mode: multiply; }
-@media (prefers-color-scheme: dark) { .empty .bow { mix-blend-mode: normal; background: #fff; border-radius: 12px; padding: 4px 10px; } }
 .reg-pill { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 999px; background: var(--fill); font-size: 14px; font-weight: 600; letter-spacing: -.15px; white-space: nowrap; }
 .reg-pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--label3); }
 .reg-pill.me { background: var(--tint-soft); color: var(--tint); }

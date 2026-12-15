@@ -25,7 +25,7 @@ npm install
 npx playwright install webkit chromium   # once, for end-to-end tests
 npm run check      # type check + unit tests + build + Playwright (iPhone 16 Pro WebKit, Chromium)
 npm run serve      # build and serve dist/ at http://localhost:8080
-node scripts/screenshots.ts out/   # screenshot every screen at iPhone 16 Pro size, light + dark
+node scripts/screenshots.ts out/   # screenshot every screen on iPhone 16 Pro and iPad 9th gen
 ```
 
 | Path | What it is |

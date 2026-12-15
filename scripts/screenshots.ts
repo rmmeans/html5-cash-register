@@ -1,4 +1,4 @@
-// Screenshot every screen on iPhone 16 Pro and iPad (landscape + portrait), light and dark, with a realistic day of data.
+// Screenshot every screen on iPhone 16 Pro and iPad (landscape + portrait), with a realistic day of data.
 // Usage: node scripts/screenshots.ts <outDir>   (expects the app served at http://localhost:8080)
 import { webkit, devices } from '@playwright/test';
 
@@ -36,7 +36,7 @@ const targets = [
   { name: 'ipad9-land', device: devices['iPad (gen 7) landscape'] },
   { name: 'ipad9-port', device: devices['iPad (gen 7)'] },
 ];
-for (const target of targets) for (const scheme of ['light', 'dark'] as const) {
+for (const target of targets) for (const scheme of ['light'] as const) {
   const ctx = await browser.newContext({ ...target.device, colorScheme: scheme });
   await ctx.addInitScript((s) => {
     if (!localStorage.getItem('makers-market-register-v1')) localStorage.setItem('makers-market-register-v1', s);
