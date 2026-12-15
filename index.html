@@ -6,33 +6,36 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Register">
+<meta name="apple-mobile-web-app-title" content="Market Register">
 <meta name="format-detection" content="telephone=no">
-<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f5ef" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161b15" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<title>Makers Market Register</title>
+<title>Mini Maker's Christmas Market</title>
 <style>
 /* ---------- iOS-native design tokens (light + dark) ---------- */
 :root {
   color-scheme: light dark;
-  --bg: #f2f2f7; --bg2: #ffffff; --bg3: #f2f2f7; --fill: rgba(120,120,128,.12); --fill2: rgba(120,120,128,.2);
-  --label: #000; --label2: rgba(60,60,67,.6); --label3: rgba(60,60,67,.3); --sep: rgba(60,60,67,.18);
-  --tint: #1f9d55; --tint-ink: #fff; --tint-soft: rgba(31,157,85,.12);
-  --blue: #0a84ff; --venmo: #008cff; --red: #ff3b30; --orange: #ff9500;
-  --bar: #f9f9f9; --shadow: 0 1px 2px rgba(0,0,0,.04), 0 4px 16px rgba(0,0,0,.04);
+  --bg: #eeebe3; --bg2: #ffffff; --bg3: #eeebe3; --fill: rgba(110,100,80,.1); --fill2: rgba(110,100,80,.18);
+  --label: #1f2a1c; --label2: rgba(55,52,40,.62); --label3: rgba(55,52,40,.3); --sep: rgba(80,70,50,.16);
+  --tint: #4d6b3a; --tint-ink: #fff; --tint-soft: rgba(77,107,58,.12);
+  --tan: #a3805a; --berry: #b9443a;
+  --blue: #3d7fd9; --venmo: #008cff; --red: #c8402f; --orange: #c47a1f;
+  --bar: #f7f5ef; --shadow: 0 1px 2px rgba(60,50,30,.05), 0 4px 16px rgba(60,50,30,.05);
   --r: 14px; --tabh: 50px;
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
   --round: ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif;
+  --caps: "Avenir Next", "Avenir", "Montserrat", -apple-system, system-ui, sans-serif;
+  --script: "Snell Roundhand", "Apple Chancery", "Brush Script MT", cursive;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #000; --bg2: #1c1c1e; --bg3: #2c2c2e; --fill: rgba(118,118,128,.24); --fill2: rgba(118,118,128,.36);
-    --label: #fff; --label2: rgba(235,235,245,.6); --label3: rgba(235,235,245,.3); --sep: rgba(84,84,88,.6);
-    --tint: #30d158; --tint-ink: #000; --tint-soft: rgba(48,209,88,.16); --red: #ff453a; --orange: #ff9f0a;
-    --bar: #161618; --shadow: none;
+    --bg: #0f130e; --bg2: #1b2119; --bg3: #262d23; --fill: rgba(190,200,170,.12); --fill2: rgba(190,200,170,.2);
+    --label: #f3f1ea; --label2: rgba(235,232,220,.6); --label3: rgba(235,232,220,.3); --sep: rgba(200,200,180,.16);
+    --tint: #8fb874; --tint-ink: #10160e; --tint-soft: rgba(143,184,116,.16); --tan: #d2b083; --berry: #e2685c;
+    --red: #ef6a57; --orange: #e0a050; --bar: #161b15; --shadow: none;
   }
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -55,6 +58,14 @@ header.top { position: sticky; top: 0; z-index: 20; padding: env(safe-area-inset
 header.top.scrolled { border-bottom-color: var(--sep); }
 .top-row { height: 52px; display: flex; align-items: center; gap: 10px; }
 .top-row h1 { font-size: 22px; font-weight: 700; letter-spacing: .35px; margin: 0; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.brand { display: flex; align-items: baseline; gap: 10px; min-width: 0; white-space: nowrap; }
+.brand .caps { font: 600 13px var(--caps); letter-spacing: .2em; color: var(--tan); text-transform: uppercase; }
+.brand .script { font: 400 34px/1 var(--script); color: var(--tint); letter-spacing: 0; transform: translateY(4px); }
+.top-row .bow { height: 34px; width: auto; margin-left: auto; flex: none; mix-blend-mode: multiply; }
+@media (prefers-color-scheme: dark) { .top-row .bow { mix-blend-mode: normal; background: #fff; border-radius: 10px; padding: 2px 6px; height: 30px; } }
+@media (max-width: 520px) { .top-row .bow { display: none; } .brand .caps.first { display: none; } }
+.empty .bow { width: 200px; height: auto; display: block; margin: 0 auto 14px; mix-blend-mode: multiply; }
+@media (prefers-color-scheme: dark) { .empty .bow { mix-blend-mode: normal; background: #fff; border-radius: 12px; padding: 4px 10px; } }
 .reg-pill { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 999px; background: var(--fill); font-size: 14px; font-weight: 600; letter-spacing: -.15px; white-space: nowrap; }
 .reg-pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--label3); }
 .reg-pill.me { background: var(--tint-soft); color: var(--tint); }
@@ -71,7 +82,7 @@ nav.tabs button svg.i { font-size: 24px; stroke-width: 1.8; }
 nav.tabs button.on { color: var(--tint); }
 
 /* ---------- grouped lists (iOS Settings style) ---------- */
-.section-title { font-size: 13px; color: var(--label2); text-transform: uppercase; letter-spacing: -.08px; margin: 22px 16px 7px; }
+.section-title { font: 600 12.5px var(--caps); color: var(--tan); text-transform: uppercase; letter-spacing: .12em; margin: 22px 16px 8px; }
 .section-foot { font-size: 13px; color: var(--label2); margin: 7px 16px 0; letter-spacing: -.08px; line-height: 1.38; }
 .group { background: var(--bg2); border-radius: var(--r); overflow: hidden; }
 .cell { position: relative; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 11px 16px; width: 100%; text-align: left; }
@@ -92,7 +103,7 @@ button.cell:active, .cell.tap:active { background: var(--fill); }
 
 /* ---------- hero stat ---------- */
 .hero { background: var(--bg2); border-radius: 20px; padding: 18px 18px 16px; box-shadow: var(--shadow); margin-top: 6px; }
-.hero .label { font-size: 15px; color: var(--label2); font-weight: 500; }
+.hero .label { font: 600 12.5px var(--caps); color: var(--tan); text-transform: uppercase; letter-spacing: .12em; }
 .hero .amount { font-family: var(--round); font-size: 44px; font-weight: 700; letter-spacing: -.5px; line-height: 1.1; margin-top: 2px; font-variant-numeric: tabular-nums; }
 .hero .meta { display: flex; gap: 18px; margin-top: 12px; padding-top: 12px; border-top: .5px solid var(--sep); }
 .hero .meta div { flex: 1; min-width: 0; }
@@ -107,7 +118,7 @@ button.cell:active, .cell.tap:active { background: var(--fill); }
 .product .name { font-size: 17px; font-weight: 600; line-height: 1.2; padding-right: 30px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .product .who { font-size: 12px; color: var(--label2); margin-top: 2px; }
 .product .price { font-family: var(--round); font-size: 21px; font-weight: 700; color: var(--tint); font-variant-numeric: tabular-nums; margin-top: 8px; }
-.product .badge { position: absolute; top: 10px; right: 10px; min-width: 26px; height: 26px; border-radius: 13px; padding: 0 8px; background: var(--tint); color: var(--tint-ink); font: 700 15px/26px var(--round); text-align: center; animation: pop .25s cubic-bezier(.3,1.6,.6,1); }
+.product .badge { position: absolute; top: 10px; right: 10px; min-width: 26px; height: 26px; border-radius: 13px; padding: 0 8px; background: var(--berry); color: #fff; font: 700 15px/26px var(--round); text-align: center; animation: pop .25s cubic-bezier(.3,1.6,.6,1); }
 @keyframes pop { from { transform: scale(.4); } }
 .product.custom { background: transparent; box-shadow: none; border: 1.5px dashed var(--label3); color: var(--label2); }
 .product.custom .price { color: var(--label2); font-size: 26px; }
@@ -256,7 +267,7 @@ button.cell:active, .cell.tap:active { background: var(--fill); }
 </style>
 </head>
 <body>
-<header class="top"><div class="top-row"><h1 id="title">Makers Market</h1></div></header>
+<header class="top"><div class="top-row"><h1 id="title">Mini Maker's Christmas Market</h1><img class="bow" src="bow.png" alt="" hidden></div></header>
 <main id="view"></main>
 <div class="checkout" id="checkout" hidden></div>
 <nav class="tabs" id="tabs"></nav>
