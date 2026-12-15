@@ -11,6 +11,8 @@ export default defineConfig({
   projects: [
     // WebKit = Safari's engine, emulating the real target device.
     { name: 'iphone-16-pro', use: { ...devices['iPhone 16 Pro'] } },
+    { name: 'ipad-landscape', use: { ...devices['iPad (gen 11) landscape'] } },
+    { name: 'ipad-pro-portrait', use: { ...devices['iPad Pro 11'] } },
     { name: 'desktop-chromium', use: { ...devices['Desktop Chrome'] } },
   ],
   webServer: remote ? undefined : {

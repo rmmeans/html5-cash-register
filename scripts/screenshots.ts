@@ -1,4 +1,4 @@
-// Screenshot every screen at iPhone 16 Pro size, light and dark, with a realistic day of data.
+// Screenshot every screen on iPhone 16 Pro and iPad (landscape + portrait), light and dark, with a realistic day of data.
 // Usage: node scripts/screenshots.ts <outDir>   (expects the app served at http://localhost:8080)
 import { webkit, devices } from '@playwright/test';
 
@@ -31,14 +31,19 @@ const seed = {
 };
 
 const browser = await webkit.launch();
-for (const scheme of ['light', 'dark'] as const) {
-  const ctx = await browser.newContext({ ...devices['iPhone 16 Pro'], colorScheme: scheme });
+const targets = [
+  { name: 'iphone', device: devices['iPhone 16 Pro'] },
+  { name: 'ipad-land', device: devices['iPad (gen 11) landscape'] },
+  { name: 'ipad-port', device: devices['iPad Pro 11'] },
+];
+for (const target of targets) for (const scheme of ['light', 'dark'] as const) {
+  const ctx = await browser.newContext({ ...target.device, colorScheme: scheme });
   await ctx.addInitScript((s) => {
     if (!localStorage.getItem('makers-market-register-v1')) localStorage.setItem('makers-market-register-v1', s);
   }, JSON.stringify(seed));
   const page = await ctx.newPage();
   await page.goto(url);
-  const shot = async (name: string) => { await page.waitForTimeout(400); await page.screenshot({ path: `${out}/${scheme}-${name}.png` }); };
+  const shot = async (name: string) => { await page.waitForTimeout(400); await page.screenshot({ path: `${out}/${target.name}-${scheme}-${name}.png` }); };
   const tab = (n: string) => page.locator(`nav [data-tab="${n}"]`).click();
 
   await tab('sell');

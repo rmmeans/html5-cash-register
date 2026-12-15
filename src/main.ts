@@ -116,7 +116,7 @@ function viewSell(): string {
     return `<div class="empty">${icon('store')}<h2>What are you selling?</h2><p>Add your bread, fudge and anything else, with prices.</p>
       <button class="btn" style="max-width:240px;margin:8px auto 0" data-act="additem">${icon('plus')} Add an item</button></div>`;
   }
-  let h = '<div class="products">';
+  let h = '<div class="sell"><div class="products">';
   for (const it of S.items.filter((i) => !i.hidden)) {
     const q = cartQty(it.id);
     h += `<button class="product${q ? ' in' : ''}" data-act="add" data-id="${esc(it.id)}">
@@ -125,15 +125,17 @@ function viewSell(): string {
   }
   h += `<button class="product custom" data-act="custom"><div class="name">Custom amount</div><div class="price">${icon('plus')}</div></button></div>`;
 
-  if (cart.length) {
-    h += `<div class="section-title">Current order</div><div class="group order">`;
+  // The order: below the products on a phone, a sticky side panel on iPad.
+  h += `<aside class="order-panel${cart.length ? '' : ' empty-order'}"><div class="section-title">Current order</div><div class="group order">`;
+  if (!cart.length) h += `<div class="cell muted">Tap items to add them.</div>`;
+  {
     for (const l of cart) {
       h += `<div class="cell"><div class="grow"><div class="title">${esc(l.name)}</div><div class="sub money">${fmt(l.price)} each</div></div>
         <div class="stepper"><button data-act="dec" data-key="${l.key}" aria-label="One less">−</button><span>${l.qty}</span><button data-act="inc" data-key="${l.key}" aria-label="One more">+</button></div>
         <b class="money" style="min-width:64px;text-align:right">${fmt(l.price * l.qty)}</b></div>`;
     }
-    h += '</div>';
   }
+  h += '</div></aside></div>';
   return h;
 }
 
@@ -245,7 +247,8 @@ function viewReport(): string {
 function viewSetup(): string {
   const standalone = (navigator as any).standalone || matchMedia('(display-mode: standalone)').matches;
   let h = '';
-  if (!standalone && /iPhone|iPad/.test(navigator.userAgent)) {
+  const ios = /iPhone|iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  if (!standalone && ios) {
     h += `<div class="banner"><span class="icon-chip">${icon('share')}</span><div class="grow"><b>Add to Home Screen first.</b> Tap Share, then "Add to Home Screen", and set up there. It works offline, and the Home Screen app keeps its own data.</div></div>`;
   }
   h += `<div class="section-title">Event</div><div class="group">
@@ -737,6 +740,16 @@ document.addEventListener('keydown', (e) => {
   const primary = sheetEl.querySelector<HTMLButtonElement>('.sheet-head .done') ?? sheetEl.querySelector<HTMLButtonElement>('.btn-row .btn');
   if (primary && !primary.disabled) { e.preventDefault(); primary.click(); }
 });
+
+// Keep the screen on while the register is open (re-acquired when the app comes back to the front).
+let wakeLock: { released: boolean } | null = null;
+async function keepAwake(): Promise<void> {
+  if (document.visibilityState !== 'visible' || (wakeLock && !wakeLock.released)) return;
+  try { wakeLock = await (navigator as any).wakeLock?.request('screen'); } catch { /* not supported or not allowed yet */ }
+}
+document.addEventListener('visibilitychange', keepAwake);
+document.addEventListener('pointerdown', keepAwake, { passive: true });
+keepAwake();
 
 addEventListener('scroll', () => $('header.top').classList.toggle('scrolled', scrollY > 4), { passive: true });
 
