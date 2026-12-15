@@ -8,7 +8,9 @@
     "test": "node --test \"tests/*.test.ts\"",
     "e2e": "playwright test",
     "check": "npm run typecheck && npm test && npm run build && npm run e2e",
-    "serve": "npm run build && npx --yes http-server dist -c-1 -p 8080"
+    "serve": "npm run build && npx --yes http-server dist -c-1 -p 8080",
+    "deploy": "node scripts/deploy.ts",
+    "e2e:live": "BASE_URL=https://rmmeans.github.io/html5-cash-register/ playwright test"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",

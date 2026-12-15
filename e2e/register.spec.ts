@@ -16,7 +16,7 @@ async function save(page: Page, label = 'Save') {
 
 test.beforeEach(async ({ page }) => {
   page.on('dialog', (d) => d.accept());
-  await page.goto('/');
+  await page.goto('./');
 });
 
 async function setUp(page: Page) {

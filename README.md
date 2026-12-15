@@ -39,4 +39,10 @@ node scripts/screenshots.ts out/   # screenshot every screen at iPhone 16 Pro si
 
 ## Deploy
 
-Pushing to `main` runs every test in GitHub Actions and publishes `dist/` to GitHub Pages. In the repo's **Settings → Pages**, set **Source** to **GitHub Actions** once.
+```sh
+npm run deploy     # runs every test, builds, and pushes dist/ to the gh-pages branch
+npm run e2e:live   # runs the end-to-end tests against the live site
+```
+
+GitHub Pages serves the `gh-pages` branch (Settings → Pages → Deploy from a branch → `gh-pages`, `/ (root)`).
+Each push to `main` also runs every test in GitHub Actions (free for public repos).
