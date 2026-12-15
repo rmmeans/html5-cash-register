@@ -4,6 +4,7 @@ import { deviceId, load, normalize, save, uid } from './store.ts';
 import { esc, fmt, parseMoney, plain } from './money.ts';
 import { BILLS, changeDue, countTotal, drawer, earnings, itemReport, linesTotal, salesByMethod, tenderSuggestions } from './calc.ts';
 import { icon } from './icons.ts';
+import { closeKeypad, initKeypad } from './keypad.ts';
 
 type Tab = 'sell' | 'bag' | 'kids' | 'report' | 'setup';
 interface CartLine extends SaleLine { key: string }
@@ -58,10 +59,13 @@ function openSheet(opts: { title: string; body: string; done?: { label: string; 
     </div>${opts.body}`;
   document.body.append(scrimEl, sheetEl);
   requestAnimationFrame(() => { scrimEl?.classList.add('show'); sheetEl?.classList.add('show'); });
-  if (opts.focus) setTimeout(() => $<HTMLInputElement>(opts.focus!)?.focus(), 320);
+  // Focus the first field once the sheet is in place, unless the person already tapped into one.
+  const mine = sheetEl;
+  if (opts.focus) setTimeout(() => { if (sheetEl === mine && !mine.contains(document.activeElement)) $<HTMLInputElement>(opts.focus!)?.focus(); }, 320);
 }
 
 function closeSheet(instant = false): void {
+  closeKeypad();
   const s = sheetEl, c = scrimEl;
   sheetEl = scrimEl = null;
   if (!s || !c) return;
@@ -76,7 +80,7 @@ function closeSheet(instant = false): void {
 
 const field = (label: string, input: string) => `<label class="field"><span>${label}</span>${input}</label>`;
 const moneyInput = (id: string, value: Cents | null, placeholder = '$0.00') =>
-  `<input id="${id}" inputmode="decimal" autocomplete="off" placeholder="${placeholder}" value="${value == null ? '' : plain(value)}">`;
+  `<input id="${id}" inputmode="none" data-pad="money" autocomplete="off" placeholder="${placeholder}" value="${value == null ? '' : plain(value)}">`;
 
 function kidSelect(id: string, selected: string | null): string {
   if (!S.kids.length) return '';
@@ -97,6 +101,7 @@ const TABS: { id: Tab; label: string; icon: string; title: () => string }[] = [
 ];
 
 function render(): void {
+  closeKeypad();
   const t = TABS.find((x) => x.id === tab)!;
   // The Sell screen wears the market's branding; other tabs get a plain title.
   if (tab === 'sell') {
@@ -187,8 +192,8 @@ function viewBag(): string {
   }
 
   h += `<div class="section-title">Count the bag</div><div class="group"><div class="bills">
-    ${BILLS.map((b) => `<label class="cell"><span class="den">${b.label}</span><input id="den${b.key}" data-den="${b.key}" inputmode="numeric" pattern="[0-9]*" placeholder="0" value="${S.count.bills[b.key] || ''}"></label>`).join('')}
-    <label class="cell"><span class="den">Coins</span><input id="coins" data-den="coins" inputmode="decimal" placeholder="$0.00" value="${S.count.coins ? plain(S.count.coins) : ''}"></label></div>
+    ${BILLS.map((b) => `<label class="cell"><span class="den">${b.label}</span><input id="den${b.key}" data-den="${b.key}" inputmode="none" data-pad="count" autocomplete="off" placeholder="0" value="${S.count.bills[b.key] || ''}"></label>`).join('')}
+    <label class="cell"><span class="den">Coins</span><input id="coins" data-den="coins" inputmode="none" data-pad="money" autocomplete="off" placeholder="$0.00" value="${S.count.coins ? plain(S.count.coins) : ''}"></label></div>
     <div class="cell total" style="border-top:.5px solid var(--sep)"><span class="grow">Counted</span><span class="val money" id="counted">${fmt(counted)}</span></div></div>
     <div id="countStatus">${countStatus(counted, d.expected)}</div>
     ${counted ? `<button class="btn plain" style="width:100%" data-act="clearcount">Clear count</button>` : ''}`;
@@ -259,7 +264,7 @@ function viewSetup(): string {
   }
   h += `<div class="section-title">Event</div><div class="group">
     <label class="cell"><span class="grow">Name</span><input class="inline" data-field="eventName" value="${esc(S.eventName.value)}" enterkeyhint="done"></label>
-    <label class="cell"><span class="grow">Starting cash</span><input class="inline" data-field="startingCash" inputmode="decimal" placeholder="$0.00" value="${S.startingCash.value ? plain(S.startingCash.value) : ''}"></label></div>
+    <label class="cell"><span class="grow">Starting cash</span><input class="inline" data-field="startingCash" inputmode="none" data-pad="money" autocomplete="off" placeholder="$0.00" value="${S.startingCash.value ? plain(S.startingCash.value) : ''}"></label></div>
     <div class="section-foot">Starting cash is what's in the bag for making change before the first sale.</div>`;
 
   h += `<div class="section-title" style="display:flex">Items <span style="flex:1"></span>${S.items.length > 1 ? `<button style="color:var(--tint);text-transform:none;font-size:15px" data-act="reorder">${reorder ? 'Done' : 'Reorder'}</button>` : ''}</div><div class="group">`;
@@ -350,7 +355,7 @@ function cashSheet(): void {
     title: 'Cash',
     body: `<div class="big-amount">${fmt(total)}</div><div class="section-foot" style="text-align:center;margin-top:0">How much did they hand you?</div>
       <div class="chips">${tenderSuggestions(total).map((v) => `<button class="chip" data-act="tender" data-v="${v}">${v === total ? 'Exact' : v % 100 === 0 ? '$' + v / 100 : fmt(v)}</button>`).join('')}</div>
-      <div class="group">${field('Other', `<input id="tendered" inputmode="decimal" placeholder="$0.00">`)}</div>
+      <div class="group">${field('Other', `<input id="tendered" inputmode="none" data-pad="money" autocomplete="off" placeholder="$0.00">`)}</div>
       <div id="change" style="margin-top:14px"></div>
       <div class="btn-row"><button class="btn big" id="completeCash" data-act="completecash">Complete Sale</button></div>`,
   });
@@ -754,6 +759,7 @@ async function keepAwake(): Promise<void> {
   try { wakeLock = await (navigator as any).wakeLock?.request('screen'); } catch { /* not supported or not allowed yet */ }
 }
 document.addEventListener('visibilitychange', keepAwake);
+initKeypad();
 document.addEventListener('pointerdown', keepAwake, { passive: true });
 keepAwake();
 

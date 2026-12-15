@@ -54,13 +54,19 @@ for (const target of targets) for (const scheme of ['light'] as const) {
   await page.getByRole('button', { name: 'Cash', exact: true }).click();
   await page.locator('.chip').nth(2).click();
   await shot('2-cash-sheet');
+  await page.locator('#tendered').click();
+  for (const k of ['4', '0']) await page.locator(`.keypad.show [data-key="${k}"]`).click();
+  await shot('2b-cash-pad');
   await page.locator('.sheet .cancel').click();
   await tab('bag'); await shot('3-bag');
   await page.evaluate(() => scrollTo(0, document.body.scrollHeight)); await shot('3b-bag-count');
+  await page.locator('#den1').click(); await shot('3c-bag-count-pad');
+  await page.locator('.keypad.show .keypad-done').click();
   await tab('kids'); await shot('4-kids');
   await tab('report'); await shot('5-report');
   await tab('setup'); await shot('6-setup');
   await page.locator('.cell', { hasText: 'Sourdough' }).click(); await shot('7-item-sheet');
+  await page.locator('#iPrice').click(); await shot('7b-item-price-pad');
   await ctx.close();
 }
 await browser.close();

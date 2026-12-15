@@ -9,6 +9,15 @@ const sheet = (page: Page) => page.locator('.sheet.show');
 const hero = (page: Page) => page.locator('.hero .amount');
 const product = (page: Page, name: string) => page.locator('.product', { hasText: name });
 
+/** Tap keys on the in-app number pad ("<" is delete). */
+async function tapPad(page: Page, keys: string) {
+  for (const k of keys) await page.locator(`.keypad.show [data-key="${k === '<' ? 'del' : k}"]`).click();
+}
+const padDone = async (page: Page) => {
+  await page.locator('.keypad.show .keypad-done').click();
+  await expect(page.locator('.keypad.show')).toHaveCount(0);
+};
+
 async function save(page: Page, label = 'Save') {
   await sheet(page).locator('.sheet-head .done', { hasText: label }).click();
   await expect(page.locator('.sheet')).toHaveCount(0);
@@ -57,7 +66,8 @@ test('a full market day: sell, make change, pay a kid, count the bag', async ({ 
   // Not enough cash typed in -> can't complete
   await product(page, 'Fudge').click();
   await page.getByRole('button', { name: 'Cash', exact: true }).click();
-  await page.locator('#tendered').fill('3');
+  await page.locator('#tendered').click();
+  await tapPad(page, '3');
   await expect(page.locator('#change')).toContainText('Still need$0.50');
   await expect(page.getByRole('button', { name: 'Complete Sale' })).toBeDisabled();
   await sheet(page).getByRole('button', { name: 'Cancel' }).click();
@@ -89,13 +99,22 @@ test('a full market day: sell, make change, pay a kid, count the bag', async ({ 
   // Bag is now 60.50: count three $20s and 50¢
   await tab(page, 'bag');
   await expect(hero(page)).toHaveText('$60.50');
-  await page.locator('#den20').fill('3');
-  await page.locator('#coins').fill('0.50');
+  // Counted on the in-app number pad, like at the table (no iPad keyboard).
+  await page.locator('#den20').click();
+  await expect(page.locator('.keypad.show .keypad-label')).toHaveText('$20');
+  await expect(page.locator('.keypad.show [data-key="."]')).toBeHidden(); // bill counts are whole numbers
+  await tapPad(page, '3');
+  await page.locator('#coins').click();
+  await tapPad(page, '.5');
+  await expect(page.locator('#coins')).toHaveValue('0.5');
   await expect(page.locator('#countStatus')).toHaveText('Bag matches exactly');
-  await page.locator('#coins').fill('');
+  await tapPad(page, '<<<');
   await expect(page.locator('#countStatus')).toHaveText('Short by $0.50');
-  await page.locator('#den5').fill('1');
+  await page.locator('#den5').click();
+  await tapPad(page, '1');
   await expect(page.locator('#countStatus')).toHaveText('Over by $4.50');
+  await padDone(page);
+  expect((await saved(page)).count.bills).toMatchObject({ '20': 3, '5': 1 });
 
   // Report, then undo the Venmo sale
   await tab(page, 'report');
@@ -163,8 +182,13 @@ test('editing an item does not change past sales', async ({ page }) => {
   await page.getByRole('button', { name: 'Payment Received' }).click();
   await tab(page, 'setup');
   await cell(page, 'Bread').click();
-  await page.locator('#iPrice').fill('10');
+  // The price is already filled in: the first key on the pad replaces it, like a calculator.
+  await page.locator('#iPrice').click();
+  await expect(page.locator('#iPrice')).toHaveValue('8.00');
+  await tapPad(page, '10');
+  await expect(page.locator('#iPrice')).toHaveValue('10');
   await save(page);
+  expect((await saved(page)).items.find((i: { name: string }) => i.name === 'Bread').price).toBe(1000);
   await tab(page, 'report');
   await expect(hero(page)).toHaveText('$8.00');
 });
