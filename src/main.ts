@@ -89,7 +89,7 @@ function kidSelect(id: string, selected: string | null): string {
 // ---------- render ----------
 
 const TABS: { id: Tab; label: string; icon: string; title: () => string }[] = [
-  { id: 'sell', label: 'Sell', icon: 'cart', title: () => S.eventName.value || 'Makers Market' },
+  { id: 'sell', label: 'Sell', icon: 'cart', title: () => S.eventName.value },
   { id: 'bag', label: 'Cash Bag', icon: 'wallet', title: () => 'Cash Bag' },
   { id: 'kids', label: 'Kids', icon: 'users', title: () => 'Kids & Earnings' },
   { id: 'report', label: 'Report', icon: 'chart', title: () => 'Report' },
@@ -98,7 +98,13 @@ const TABS: { id: Tab; label: string; icon: string; title: () => string }[] = [
 
 function render(): void {
   const t = TABS.find((x) => x.id === tab)!;
-  $('#title').textContent = t.title();
+  // The Sell screen wears the market's branding; other tabs get a plain title.
+  if (tab === 'sell') {
+    $('#title').innerHTML = `<span class="brand" aria-label="${esc(S.eventName.value)}"><span class="caps first">Mini Maker's</span><span class="script">Christmas</span><span class="caps">Market</span></span>`;
+  } else {
+    $('#title').textContent = t.title();
+  }
+  $('.top-row .bow').hidden = tab !== 'sell';
   $('#tabs').innerHTML = TABS.map((x) =>
     `<button class="${x.id === tab ? 'on' : ''}" data-act="tab" data-tab="${x.id}" aria-label="${x.label}">${icon(x.icon)}<span>${x.label}</span></button>`).join('');
   document.body.classList.toggle('selling', tab === 'sell');
@@ -113,7 +119,7 @@ function cartQty(itemId: string): number {
 
 function viewSell(): string {
   if (!S.items.length) {
-    return `<div class="empty">${icon('store')}<h2>What are you selling?</h2><p>Add your bread, fudge and anything else, with prices.</p>
+    return `<div class="empty"><img class="bow" src="bow.png" alt=""><h2>What are you selling?</h2><p>Add your bread, fudge and anything else, with prices.</p>
       <button class="btn" style="max-width:240px;margin:8px auto 0" data-act="additem">${icon('plus')} Add an item</button></div>`;
   }
   let h = '<div class="sell"><div class="products">';
@@ -708,7 +714,7 @@ document.addEventListener('input', (e) => {
 document.addEventListener('change', (e) => {
   const el = e.target as HTMLInputElement;
   if (el.dataset.field === 'eventName') {
-    S.eventName = { value: el.value.trim() || 'Makers Market', updatedAt: now() };
+    S.eventName = { value: el.value.trim() || defaultState().eventName.value, updatedAt: now() };
     commit();
   } else if (el.dataset.field === 'startingCash') {
     const v = parseMoney(el.value || '0');

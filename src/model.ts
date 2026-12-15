@@ -87,7 +87,7 @@ export function defaultState(): State {
     version: 2,
     eventId: newEventId(),
     eventStartedAt: 0,
-    eventName: { value: 'Makers Market', updatedAt: 0 },
+    eventName: { value: "Mini Maker's Christmas Market", updatedAt: 0 },
     startingCash: { value: 0, updatedAt: 0 },
     register: { value: '', updatedAt: 0 },
     devices: {},

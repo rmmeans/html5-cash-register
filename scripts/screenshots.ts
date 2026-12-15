@@ -8,7 +8,7 @@ const t = Date.now() - 3 * 3600_000;
 const line = (itemId: string, name: string, price: number, qty: number, cost = 0, kidId: string | null = null) => ({ itemId, name, price, cost, kidId, qty });
 const seed = {
   version: 2, eventId: 'ev1', eventStartedAt: 0,
-  eventName: { value: 'Makers Market', updatedAt: 1 },
+  eventName: { value: "Mini Maker's Christmas Market", updatedAt: 1 },
   startingCash: { value: 5000, updatedAt: 1 }, register: { value: '', updatedAt: 0 }, devices: {},
   kids: [{ id: 'a', name: 'Abigail', updatedAt: 1 }, { id: 'e', name: 'Ella', updatedAt: 1 }, { id: 'g', name: 'Grace', updatedAt: 1 }],
   items: [
