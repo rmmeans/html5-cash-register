@@ -11,8 +11,9 @@ export default defineConfig({
   projects: [
     // WebKit = Safari's engine, emulating the real target device.
     { name: 'iphone-16-pro', use: { ...devices['iPhone 16 Pro'] } },
-    { name: 'ipad-landscape', use: { ...devices['iPad (gen 11) landscape'] } },
-    { name: 'ipad-pro-portrait', use: { ...devices['iPad Pro 11'] } },
+    // iPad 9th gen (10.2", MK2K3LL/A) has the same 810x1080 screen as the gen 7 profile.
+    { name: 'ipad-9-portrait', use: { ...devices['iPad (gen 7)'] } },
+    { name: 'ipad-9-landscape', use: { ...devices['iPad (gen 7) landscape'] } },
     { name: 'desktop-chromium', use: { ...devices['Desktop Chrome'] } },
   ],
   webServer: remote ? undefined : {

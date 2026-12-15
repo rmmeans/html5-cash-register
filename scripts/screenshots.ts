@@ -33,8 +33,8 @@ const seed = {
 const browser = await webkit.launch();
 const targets = [
   { name: 'iphone', device: devices['iPhone 16 Pro'] },
-  { name: 'ipad-land', device: devices['iPad (gen 11) landscape'] },
-  { name: 'ipad-port', device: devices['iPad Pro 11'] },
+  { name: 'ipad9-land', device: devices['iPad (gen 7) landscape'] },
+  { name: 'ipad9-port', device: devices['iPad (gen 7)'] },
 ];
 for (const target of targets) for (const scheme of ['light', 'dark'] as const) {
   const ctx = await browser.newContext({ ...target.device, colorScheme: scheme });
