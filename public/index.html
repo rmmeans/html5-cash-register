@@ -17,7 +17,7 @@
 /* ---------- design tokens (light only, from the market flyer) ---------- */
 :root {
   color-scheme: light;
-  --bg: #eeebe3; --bg2: #ffffff; --bg3: #eeebe3; --fill: rgba(110,100,80,.1); --fill2: rgba(110,100,80,.18);
+  --bg: #eae9e3; --bg2: #ffffff; --bg3: #eae9e3; --fill: rgba(110,100,80,.1); --fill2: rgba(110,100,80,.18);
   --label: #1f2a1c; --label2: rgba(55,52,40,.62); --label3: rgba(55,52,40,.3); --sep: rgba(80,70,50,.16);
   --tint: #4d6b3a; --tint-ink: #fff; --tint-soft: rgba(77,107,58,.12);
   --tan: #a3805a; --berry: #b9443a;
@@ -31,6 +31,17 @@
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html { -webkit-text-size-adjust: 100%; }
+/* The market flyer (address removed) behind everything at 40%, fading into the flyer's paper color at the edges. */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: url(flyer-bg.png) center / cover no-repeat; opacity: .4;
+  -webkit-mask-image: radial-gradient(closest-side, #000 62%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 62%, transparent 100%);
+}
+/* Landscape: show the whole (portrait) flyer at full height, centered, fading into the paper at its sides. */
+@media (orientation: landscape) {
+  body::before { inset: 0 auto; left: 50%; width: calc(100vh * 603 / 779); transform: translateX(-50%); background-size: 100% 100%; }
+}
 body { margin: 0; background: var(--bg); color: var(--label); font: 17px/1.29 var(--font); letter-spacing: -.41px; -webkit-font-smoothing: antialiased; overscroll-behavior-y: none; -webkit-user-select: none; user-select: none; }
 input, select, textarea { -webkit-user-select: text; user-select: text; }
 button { font: inherit; color: inherit; letter-spacing: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; touch-action: manipulation; }
